@@ -2,51 +2,20 @@ import requests
 from dotenv import load_dotenv
 import pandas as pd
 import os 
+from chainlens.ethereum.client import EthereumClient
+from chainlens.extract.extract import Extractor
 
-load_dotenv()
-API_ENDPOINT = os.getenv("ALCHEMY_ENDPOINT_URL")
 
-### payload structure 
-payload = {
-    "jsonrpc" : "2.0",
-    "method":"eth_getBlockByNumber",
-    "params":["finalized", True],
-    "id": 1
-}
+client : EthereumClient = EthereumClient()
+extractor : Extractor = Extractor(client)
 
-cols = [
-    ""
-]
-response = requests.post(API_ENDPOINT,json = payload)
-data = response.json()
-transactions = data["result"]['transactions']
-# print(transactions[0])
+block_num : int = 25904199
+result : pd.DataFrame = extractor.extract_transactions(block_num)
+print(result)
 
-df = pd.DataFrame(transactions)
-columns_to_keep = [
-    "hash",
-    "blockHash",
-    "blockNumber",
-    "blockTimestamp",
-    "transactionIndex",
-    "from",
-    "to",
-    "value",
-    "gas",
-    "gasPrice",
-    "maxFeePerGas",
-    "maxPriorityFeePerGas",
-    "nonce",
-    "type",
-    "chainId",
-    "input"
-]
+print(result.columns    )
 
-df = df[columns_to_keep]
-print(df)
-block_number = int(data["result"]["number"],16)
-print("blocknumber in hex:", hex(block_number))
-print("block number :", block_number)
 
-# for tx in transactions:
-#     print(tx)
+
+
+

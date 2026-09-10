@@ -1,0 +1,106 @@
+import os 
+
+import psycopg
+from dotenv import load_dotenv
+from typing import Any,ClassVar
+from datetime import datetime, timezone
+import pandas as pd
+
+class postgresLoader:
+    def __init__(self) -> None:
+        load_dotenv()
+        self.db_connection = psycopg.connect(
+            host = os.getenv("POSTGRES_HOST"),
+            port = os.getenv("POSTGRES_PORT"),
+            user = os.environ["POSTGRES_USER"],
+            password = os.environ["POSTGRES_PASSWORD"],
+            dbname = os.environ["POSTGRES_DB"],
+        )
+
+    def insert_block(self,block_info : dict[str, Any]):
+        row = self._block_to_row(block_info)
+
+        with self.db_connection.transaction() :
+            
+            with self.db_connection.cursor() as cur :
+                cur.execute(
+                    """
+                    INSERT INTO BLOCKS(
+                        block_hash, block_number ,block_timestamp, parent_hash 
+                    )
+                    VALUES(%s,%s,%s,%s)
+                    """,
+                    row
+
+                )
+
+    def insert_transactions(self, trans_df : pd.DataFrame):
+        rows = self._transactions_to_rows(trans_df)
+
+        with self.db_connection.transaction():
+            with self.db_connection.cursor() as cur:
+                cur.executemany(
+                    """
+                        INSERT INTO TRANSACTIONS(
+                            hash,
+                            block_hash,
+                            transaction_index,
+                            from_address,
+                            to_address,
+                            value,
+                            gas,
+                            gas_price,
+                            max_fee_per_gas,
+                            max_priority_fee_per_gas,
+                            nonce,type
+                            ,chain_id
+                            ,input
+                        )
+                        VALUES(
+                        %s,%s,%s,%s,%s,%s,%s,
+                        %s,%s,%s,%s,%s,%s,%s
+                        )
+                    """,
+                    rows,
+
+                )
+
+
+    def close(self)-> None:
+        self.db_connection.close()
+    @staticmethod
+    def _block_to_row(block : dict[str, Any]) -> tuple[str,int, datetime, str]:
+        return (
+            block["hash"],
+            int(block["number"],16),
+            datetime.fromtimestamp(
+                int(block["timestamp"], 16),
+                tz = timezone.utc
+            ),
+            block["parentHash"]
+        )
+
+    @staticmethod
+    def _transactions_to_rows(df: pd.DataFrame) -> list[tuple]:
+        cols =[
+                "hash",
+                "blockHash",
+                "transactionIndex",
+                "from",
+                "to",
+                "value",
+                "gas",
+                "gasPrice",
+                "maxFeePerGas",
+                "maxPriorityFeePerGas",
+                "nonce",
+                "type",
+                "chainId",
+                "input"
+        ]
+        return[
+            tuple(None if pd.isna(value) else value for value in row)
+            for row in df[cols].itertuples(index = False, name = None)
+        ]
+        
+    

@@ -1,10 +1,13 @@
 from dotenv import load_dotenv
 import requests
-from typing import Any
+from typing import Any, ClassVar
 import os
 
 
 class EthereumClient:
+
+    
+
     def __init__(self):
         load_dotenv()
         self.api_endpoint : str= os.getenv("ALCHEMY_ENDPOINT_URL")
