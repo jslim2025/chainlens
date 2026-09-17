@@ -86,5 +86,5 @@ class Extractor :
              name = series.name,
              dtype = object,
          )
-    
+    #todo test 100 blocks load into db and test idempotetncy 
           

@@ -17,59 +17,67 @@ class postgresLoader:
             dbname = os.environ["POSTGRES_DB"],
         )
 
-    def insert_block(self,block_info : dict[str, Any]):
+    def _insert_block(self,block_info : dict[str, Any]):
         row = self._block_to_row(block_info)
 
-        with self.db_connection.transaction() :
-            
-            with self.db_connection.cursor() as cur :
-                cur.execute(
-                    """
-                    INSERT INTO BLOCKS(
-                        block_hash, block_number ,block_timestamp, parent_hash 
-                    )
-                    VALUES(%s,%s,%s,%s)
-                    """,
-                    row
-
+       
+        
+        with self.db_connection.cursor() as cur :
+            cur.execute(
+                """
+                INSERT INTO BLOCKS(
+                    block_hash, block_number ,block_timestamp, parent_hash 
                 )
+                VALUES(%s,%s,%s,%s)
+                """,
+                row
 
-    def insert_transactions(self, trans_df : pd.DataFrame):
+            )
+
+    def _insert_transactions(self, trans_df : pd.DataFrame):
         rows = self._transactions_to_rows(trans_df)
 
-        with self.db_connection.transaction():
-            with self.db_connection.cursor() as cur:
-                cur.executemany(
-                    """
-                        INSERT INTO TRANSACTIONS(
-                            hash,
-                            block_hash,
-                            transaction_index,
-                            from_address,
-                            to_address,
-                            value,
-                            gas,
-                            gas_price,
-                            max_fee_per_gas,
-                            max_priority_fee_per_gas,
-                            nonce,type
-                            ,chain_id
-                            ,input
-                        )
-                        VALUES(
-                        %s,%s,%s,%s,%s,%s,%s,
-                        %s,%s,%s,%s,%s,%s,%s
-                        )
-                    """,
-                    rows,
+        
+        with self.db_connection.cursor() as cur:
+            cur.executemany(
+                """
+                    INSERT INTO TRANSACTIONS(
+                        hash,
+                        block_hash,
+                        transaction_index,
+                        from_address,
+                        to_address,
+                        value,
+                        gas,
+                        gas_price,
+                        max_fee_per_gas,
+                        max_priority_fee_per_gas,
+                        nonce,type
+                        ,chain_id
+                        ,input
+                    )
+                    VALUES(
+                    %s,%s,%s,%s,%s,%s,%s,
+                    %s,%s,%s,%s,%s,%s,%s
+                    )
+                """,
+                rows,
 
-                )
+            )
+    def atomic_insert_block(self, block_info : dict[str, Any], trans_df : pd.DataFrame) -> None: 
+        with self.db_connection.transaction():
+
+            self._insert_block(block_info= block_info)
+
+            self._insert_transactions(trans_df=trans_df)
+
+
 
 
     def close(self)-> None:
         self.db_connection.close()
     @staticmethod
-    def _block_to_row(block : dict[str, Any]) -> tuple[str,int, datetime, str]:
+    def _block_to_row(block : dict[str, Any]) -> tuple[str,int, datetime, str]: 
         return (
             block["hash"],
             int(block["number"],16),
