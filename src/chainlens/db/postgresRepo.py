@@ -1,0 +1,28 @@
+import os 
+
+import psycopg
+from dotenv import load_dotenv
+
+
+class postgresRepo:
+    def __init__(self) -> None:
+        load_dotenv()
+        self.db_connection = psycopg.connect(
+            host = os.getenv("POSTGRES_HOST"),
+            port = os.getenv("POSTGRES_PORT"),
+            user = os.environ["POSTGRES_USER"],
+            password = os.environ["POSTGRES_PASSWORD"],
+            dbname = os.environ["POSTGRES_DB"],
+        )
+
+    def get_latest_block_num_ingested(self) -> int:
+
+        with self.db_connection.cursor() as cur :
+            cur.execute(
+                """
+                    SELECT MAX(block_number)
+                    FROM blocks
+                """
+            )
+            result = cur.fetchone()
+        return result[0] if result is not None else  -1

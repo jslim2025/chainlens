@@ -17,7 +17,7 @@ class postgresLoader:
             dbname = os.environ["POSTGRES_DB"],
         )
 
-    def _insert_block(self,block_info : dict[str, Any]):
+    def _insert_block(self,block_info : dict[str, Any]) :
         row = self._block_to_row(block_info)
 
        
@@ -29,12 +29,16 @@ class postgresLoader:
                     block_hash, block_number ,block_timestamp, parent_hash 
                 )
                 VALUES(%s,%s,%s,%s)
+                ON CONFLICT(block_hash)
+                DO NOTHING
+                
                 """,
                 row
 
             )
+           
 
-    def _insert_transactions(self, trans_df : pd.DataFrame):
+    def _insert_transactions(self, trans_df : pd.DataFrame) -> bool:
         rows = self._transactions_to_rows(trans_df)
 
         
@@ -60,6 +64,9 @@ class postgresLoader:
                     %s,%s,%s,%s,%s,%s,%s,
                     %s,%s,%s,%s,%s,%s,%s
                     )
+                    ON CONFLICT(hash)
+                    DO NOTHING
+                    
                 """,
                 rows,
 
