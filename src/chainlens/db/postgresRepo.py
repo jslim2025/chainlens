@@ -20,9 +20,23 @@ class postgresRepo:
         with self.db_connection.cursor() as cur :
             cur.execute(
                 """
-                    SELECT MAX(block_number)
+                    SELECT COALESCE(MAX(block_number),-1)
                     FROM blocks
                 """
             )
             result = cur.fetchone()
-        return result[0] if result is not None else  -1
+        return result[0]
+
+    def get_checkpoint(self, pipeline_name : str) -> int | None:
+        # None means this pipeline has never committed a block.
+        with self.db_connection.cursor() as cur :
+            cur.execute(
+                """
+                    SELECT last_block_number
+                    FROM ingestion_checkpoint
+                    WHERE pipeline_name = %s
+                """,
+                (pipeline_name,)
+            )
+            result = cur.fetchone()
+        return result[0] if result is not None else None

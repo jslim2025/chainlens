@@ -12,6 +12,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./db/migrations/001_create_schemas.sql:/docker-entrypoint-initdb.d/001_create_schemas.sql
+      - ./db/migrations/002_create_ingestion_checkpoint.sql:/docker-entrypoint-initdb.d/002_create_ingestion_checkpoint.sql
 
 volumes:
   postgres_data:
