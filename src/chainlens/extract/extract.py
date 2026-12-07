@@ -45,7 +45,7 @@ class Extractor :
         return self.client.rpc_call("eth_getBlockByNumber", [block_identifier , True])
 
     def extract_finalized_block(self):
-                return self.client.rpc_call("eth_getBlockByNumber", ["finalized" , False])
+            return self.client.rpc_call("eth_getBlockByNumber", ["finalized" , False])
     # returns alre transfrom columns ready to ingest into db
     def extract_transactions(self,*, block_num :int | None = None, block_dict:dict[str,Any] | None  = None) ->pd.DataFrame:
 
