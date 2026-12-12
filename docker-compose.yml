@@ -13,6 +13,21 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./db/migrations/001_create_schemas.sql:/docker-entrypoint-initdb.d/001_create_schemas.sql
       - ./db/migrations/002_create_ingestion_checkpoint.sql:/docker-entrypoint-initdb.d/002_create_ingestion_checkpoint.sql
+      - ./db/migrations/003_dashboard_support.sql:/docker-entrypoint-initdb.d/003_dashboard_support.sql
+
+  dashboard:
+    build: .
+    container_name: chainlens-dashboard
+    env_file:
+      - .env
+    environment:
+      # Inside Docker, Postgres is reached by its service name, not localhost.
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    ports:
+      - "8501:8501"
+    depends_on:
+      - postgres
 
 volumes:
   postgres_data:

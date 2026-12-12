@@ -9,6 +9,7 @@ dependencies = [
     "psycopg[binary]>=3.3.5",
     "python-dotenv>=1.2.3",
     "requests>=2.34.2",
+    "streamlit>=1.68.0",
 ]
 
 [build-system]
