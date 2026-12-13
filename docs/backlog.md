@@ -4,12 +4,13 @@ Things deliberately left out of v1 (deadline 2026-12-16), with the reason they c
 v1 scope itself is tracked in the checklist; this is for later sprints.
 
 ## Reliability
-- [ ] **Timeout + retry/backoff in `EthereumClient.rpc_call`**: there's no timeout today, so a hung request hangs the pipeline. A JSON-RPC `"error"` response raises `KeyError` on `["result"]`; check for `"error"` and raise a clear exception instead.
-- [ ] **`autocommit=True` on `postgresRepo`**: the reader sits "idle in transaction" holding locks on `blocks`, which blocks `ALTER TABLE` (migration 003 needed `app.py` stopped).
-- [ ] **Close the loader connection** on shutdown (`KeyboardInterrupt` handler).
+- [x] **Timeout + retry/backoff in `EthereumClient.rpc_call`** *(done 2026-12-13)*: there's no timeout today, so a hung request hangs the pipeline. A JSON-RPC `"error"` response raises `KeyError` on `["result"]`; check for `"error"` and raise a clear exception instead.
+- [x] **`autocommit=True` on `postgresRepo`** *(done 2026-12-13, db8326f; loader too)*: the reader sits "idle in transaction" holding locks on `blocks`, which blocks `ALTER TABLE` (migration 003 needed `app.py` stopped).
+- [x] **Close the loader connection** *(done 2026-12-13, 64d1224; both connections, in `finally`)* on shutdown (`KeyboardInterrupt` handler).
 - [ ] **Reconnect when Postgres restarts** instead of crashing.
 
 ## Performance
+- [ ] **Reuse one HTTP connection (`requests.Session`)**: each `requests.post` opens a new TCP+TLS connection to Alchemy. Separate commit, then re-bench the same range to measure it. *(Planned for Dec 14.)*
 - [ ] **Parallel/batched RPC fetches**: profile shows RPC = 91% of time (~300 ms/block). Fetch concurrently, insert in order so the checkpoint stays gap-free. Re-bench with the same range. *(Planned for Dec 14; moves here if not done by v1.)*
 - [ ] Commit every N blocks instead of every block: low value (DB is only ~7% of time); only revisit if the profile changes.
 - [ ] `COPY` instead of `executemany` for transactions: same caveat.

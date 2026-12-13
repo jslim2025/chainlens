@@ -1,7 +1,11 @@
 from dotenv import load_dotenv
 import requests
-from typing import Any, ClassVar
+from typing import Any
 import os
+import time
+
+MAX_ATTEMPTS: int = 5
+BASE_DELAY: int = 1
 
 
 class EthereumClient:
@@ -19,14 +23,31 @@ class EthereumClient:
             "params": params,
             "id": 1,
         }
-        response: requests.Response = requests.post(
-            self.api_endpoint, json=payload, timeout=(5, 30)
-        )
-        response.raise_for_status()
-        body = response.json()
-        if "error" in body:
-            raise RuntimeError(
-                f"RPC error on {method}: code={body['error'].get('code')} message={body['error'].get('message')}"
-            )
+        for i in range(MAX_ATTEMPTS):
+            try:
+                response: requests.Response = requests.post(
+                    self.api_endpoint, json=payload, timeout=(5, 30)
+                )
+                response.raise_for_status()
+                body = response.json()
+                if "error" in body:
+                    raise RuntimeError(
+                        f"RPC error on {method}: code={body['error'].get('code')} message={body['error'].get('message')}"
+                    )
+                else:
+                    return body["result"]
 
-        return body["result"]
+            except (requests.Timeout, requests.ConnectionError) as e:
+                last_error = e
+            except requests.HTTPError as e:
+                status_code: int = e.response.status_code
+                last_error = e
+                if status_code != 429 and status_code < 500:
+                    raise
+
+            if i >= MAX_ATTEMPTS - 1:
+                raise last_error
+            wait = BASE_DELAY * 2**i
+            ## print a retry log line (method ,attempt, wait , reason)
+            print(f"retry {i + 1}/{MAX_ATTEMPTS - 1} {method} in {wait}s: {last_error!r}")
+            time.sleep(wait)
