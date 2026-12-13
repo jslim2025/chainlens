@@ -64,12 +64,14 @@ def main() -> None:
             time.sleep(POLL_SECONDS)
     except KeyboardInterrupt:
         print("stopping")
-        reader.db_connection.close()
+    finally:
+        reader.close()
+        loader.close()
 
 
 
 if __name__ == "__main__":
     main()
 
-## TODO  test live ingestion 
+
 ## TODO transfrom with dbt to get relevant tables
