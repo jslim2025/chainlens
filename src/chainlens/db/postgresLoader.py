@@ -15,6 +15,7 @@ class postgresLoader:
             user = os.environ["POSTGRES_USER"],
             password = os.environ["POSTGRES_PASSWORD"],
             dbname = os.environ["POSTGRES_DB"],
+            autocommit=True,
         )
 
     def _insert_block(self,block_info : dict[str, Any]) :

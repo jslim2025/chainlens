@@ -13,6 +13,7 @@ class postgresRepo:
             user = os.environ["POSTGRES_USER"],
             password = os.environ["POSTGRES_PASSWORD"],
             dbname = os.environ["POSTGRES_DB"],
+            autocommit=True,
         )
 
     def get_latest_block_num_ingested(self) -> int:
