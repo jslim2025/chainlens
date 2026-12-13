@@ -10,7 +10,7 @@ v1 scope itself is tracked in the checklist; this is for later sprints.
 - [ ] **Reconnect when Postgres restarts** instead of crashing.
 
 ## Performance
-- [ ] **Reuse one HTTP connection (`requests.Session`)**: each `requests.post` opens a new TCP+TLS connection to Alchemy. Separate commit, then re-bench the same range to measure it. *(Planned for Dec 14.)*
+- [x] **Reuse one HTTP connection (`requests.Session`)**: each `requests.post` opens a new TCP+TLS connection to Alchemy. Separate commit, then re-bench the same range to measure it. *(done 2026-12-13, ff8bcb8: +3.5%, within noise; see metrics.md)*
 - [ ] **Parallel/batched RPC fetches**: profile shows RPC = 91% of time (~300 ms/block). Fetch concurrently, insert in order so the checkpoint stays gap-free. Re-bench with the same range. *(Planned for Dec 14; moves here if not done by v1.)*
 - [ ] Commit every N blocks instead of every block: low value (DB is only ~7% of time); only revisit if the profile changes.
 - [ ] `COPY` instead of `executemany` for transactions: same caveat.
