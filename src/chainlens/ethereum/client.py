@@ -14,6 +14,7 @@ class EthereumClient:
         self.api_endpoint: str = os.getenv("ALCHEMY_ENDPOINT_URL")
         if self.api_endpoint is None:
             raise ValueError("ALCHEMY_ENDPOINT_URL is not set")
+        self.session = requests.Session()
 
     def rpc_call(self, method: str, params: list[Any]) -> Any:
 
@@ -25,7 +26,7 @@ class EthereumClient:
         }
         for i in range(MAX_ATTEMPTS):
             try:
-                response: requests.Response = requests.post(
+                response: requests.Response = self.session.post(
                     self.api_endpoint, json=payload, timeout=(5, 30)
                 )
                 response.raise_for_status()
@@ -48,6 +49,10 @@ class EthereumClient:
             if i >= MAX_ATTEMPTS - 1:
                 raise last_error
             wait = BASE_DELAY * 2**i
-            ## print a retry log line (method ,attempt, wait , reason)
-            print(f"retry {i + 1}/{MAX_ATTEMPTS - 1} {method} in {wait}s: {last_error!r}")
+            print(
+                f"retry {i + 1}/{MAX_ATTEMPTS - 1} {method} in {wait}s: {last_error!r}"
+            )
             time.sleep(wait)
+
+    def close(self):
+        self.session.close()
