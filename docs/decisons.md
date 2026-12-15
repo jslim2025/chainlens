@@ -24,11 +24,11 @@
 
 ---
 
-### 4. Historical Backfill with Fixed Boundary
+### 4. Fixed Boundary per Ingestion Pass
 
-**Decision:** Capture a fixed block boundary at the start of the historical backfill and ingest backwards until the initial dataset is collected.
+**Decision:** At the start of each pass, read the finalized height once and use it as a fixed upper boundary. Ingest forwards, in ascending order, from the checkpoint + 1 (or from finalized − 100 on the very first run) up to that boundary.
 
-**Trade-off:** The backfill does not include blocks produced while it is running, but it avoids continuously chasing a moving chain tip and makes ingestion deterministic.
+**Trade-off:** Blocks finalized while a pass is running are not included in that pass; they are picked up by the next poll. In exchange, each pass has a known, fixed range and never chases a moving chain tip, and ascending order keeps the checkpoint gap-free.
 
 ---
 
@@ -66,7 +66,7 @@
 
 ### 9. Append Historical Data
 
-**Decision:** Treat the initial 10,000 transactions as the starting dataset and continue appending new transactions instead of maintaining a fixed 10,000-row window.
+**Decision:** Treat the first backfill (the 100 blocks before the finalized height on the first run) as the starting dataset and keep appending new blocks and transactions, instead of maintaining a fixed-size rolling window.
 
 **Trade-off:** Historical analytics remain possible, but PostgreSQL storage usage will increase over time.
 

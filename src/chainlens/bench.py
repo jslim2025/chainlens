@@ -137,7 +137,7 @@ def git_rev() -> str:
         rev = subprocess.check_output(
             ["git", "rev-parse", "--short", "HEAD"], text=True
         ).strip()
-        dirty = subprocess.run(["git", "diff", "--quiet"]).returncode != 0
+        dirty = subprocess.run(["git", "diff", "HEAD", "--quiet"]).returncode != 0
         return rev + ("-dirty" if dirty else "")
     except Exception:
         return "unknown"
