@@ -17,24 +17,29 @@ transactions into PostgreSQL exactly once, survives crashes without gaps, and sh
 
 ```mermaid
 flowchart LR
-    RPC["Ethereum RPC<br/>(Alchemy)"]
-    subgraph pipeline ["Ingestion pipeline (app.py)"]
+    RPC["Ethereum RPC (Alchemy)"]
+    subgraph PIPE["Ingestion pipeline: app.py"]
         POLL["Poll finalized height<br/>every 30 s"]
         FETCH["Fetch blocks in parallel<br/>8 worker threads"]
         INSERT["Insert in block order<br/>main thread, 1 txn per block"]
     end
-    subgraph pg ["PostgreSQL"]
-        BLOCKS[(blocks)]
-        TXS[(transactions)]
-        CKPT[(ingestion_checkpoint)]
+    subgraph PG["PostgreSQL"]
+        BLOCKS[("blocks")]
+        TXS[("transactions")]
+        CKPT[("ingestion_checkpoint")]
     end
-    DASH["Streamlit dashboard<br/>:8501"]
+    DASH["Streamlit dashboard<br/>port 8501"]
 
-    RPC --> POLL --> FETCH --> INSERT
+    RPC --> POLL
+    POLL --> FETCH
     RPC --> FETCH
-    INSERT --> BLOCKS & TXS & CKPT
-    pg --> DASH
-    RPC -. "finalized height (lag)" .-> DASH
+    FETCH --> INSERT
+    INSERT --> BLOCKS
+    INSERT --> TXS
+    INSERT --> CKPT
+    BLOCKS --> DASH
+    CKPT --> DASH
+    RPC -.->|finalized height, for lag| DASH
 ```
 
 ### How one polling cycle works
