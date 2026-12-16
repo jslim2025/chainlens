@@ -3,7 +3,7 @@
 A fault-tolerant Ethereum ingestion pipeline. It follows the chain's **finalized** blocks, loads blocks and
 transactions into PostgreSQL exactly once, survives crashes without gaps, and shows its progress on a live dashboard.
 
-<!-- TODO: demo GIF here: ingestion running → Ctrl+C → restart resumes at checkpoint → dashboard lag drops -->
+![ChainLens demo: live ingestion, Ctrl+C, restart resuming from the checkpoint, dashboard lag dropping](docs/demo.gif)
 
 ## Highlights
 
