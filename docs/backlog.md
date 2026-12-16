@@ -32,6 +32,9 @@ v1 scope itself is tracked in the checklist; this is for later sprints.
 - [ ] **dbt models**: `network_daily_metrics`, `wallet_daily_activity`, etc., plus dbt tests. The dashboard can then read modelled tables instead of raw ones.
 - [ ] FastAPI endpoints (3–5) over the analytics tables.
 
+## Data quality
+- [ ] **Automatic consistency check** at `app.py` startup (or as a dbt test): no gaps between MIN(block_number) and the checkpoint, and checkpoint <= MAX(block_number). Refuse to start and print the gap ranges (LEAD window query) if it fails. Today this is a manual SQL check.
+
 ## Testing
 - [ ] Unit tests for `Extractor` transforms (hex → int, missing fields).
 - [ ] Integration test: ingest a range twice, so no duplicates; kill mid-run and resume, so `COUNT = MAX − MIN + 1`.

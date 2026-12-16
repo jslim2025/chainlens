@@ -8,7 +8,7 @@ transactions into PostgreSQL exactly once, survives crashes without gaps, and sh
 ## Highlights
 
 - **Live ingestion of finalized blocks.** It polls `eth_getBlockByNumber("finalized")` every 30 s and ingests the gap, so reorgs can't affect it.
-- **Crash-safe and gap-free.** Each block, its transactions and the checkpoint commit in **one** transaction. After a crash or Ctrl+C it resumes at `checkpoint + 1`. Verified with `COUNT(*) = MAX − MIN + 1` after kill/restart.
+- **Crash-safe and gap-free.** Each block, its transactions and the checkpoint commit in **one** transaction. After a crash or Ctrl+C it resumes at `checkpoint + 1`. Tested by killing and restarting the pipeline, then checking `COUNT(*) = MAX − MIN + 1` by hand.
 - **Idempotent writes.** Re-running any block range creates no duplicates (`ON CONFLICT DO NOTHING`), and the checkpoint can only move forward.
 - **About 2× faster ingestion** from parallel RPC fetching (3.2 → 6.2–7.3 blocks/s, cold runs), while inserts stay strictly in order.
 - **Measured, not guessed.** A profiler showed 91% of time was RPC latency, which decided what to optimise; a benchmark harness found and excluded provider-side caching from the results.
@@ -109,7 +109,7 @@ uv run python -m chainlens.app
 
 - Dashboard: <http://localhost:8501>
 - Benchmark: `uv run python -m chainlens.bench` (uses a separate `<db>_bench` database, never your live data). Add `--profile` for the RPC/transform/DB time split.
-- Check for gaps:
+- Check for gaps (manual; the pipeline doesn't run this itself yet):
   ```sql
   SELECT COUNT(*), MAX(block_number) - MIN(block_number) + 1 AS expected FROM blocks;
   ```
@@ -138,6 +138,7 @@ docs/                 decisions, metrics, backlog
 - Benchmarks reuse one block range, so only the first run of each is cold; per-run fresh ranges are planned.
 - Each fetch chunk waits for its slowest block; a sliding window would keep all workers busy.
 - No migration tool yet; existing databases are migrated by hand.
+- No automatic data-quality check yet: gaps and checkpoint consistency are checked by hand with SQL.
 - Not yet: dbt models and tests, FastAPI endpoints.
 
 Full list: [docs/backlog.md](docs/backlog.md).
